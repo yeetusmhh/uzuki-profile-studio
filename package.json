@@ -1,0 +1,15 @@
+{
+  "name": "uzuki-profile-studio",
+  "version": "2.4.0",
+  "description": "Windows profile preview and export editor",
+  "license": "MIT",
+  "scripts": {
+    "bundle": "esbuild src/codecs.js --bundle --platform=browser --format=iife --minify --legal-comments=eof --outfile=.build/codecs.bundle.js && node scripts/prepare.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "gifenc": "^1.0.3",
+    "gifuct-js": "^2.1.2",
+    "mp4-muxer": "^5.2.2"
+  }
+}
