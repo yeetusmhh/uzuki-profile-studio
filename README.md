@@ -24,6 +24,17 @@ dist\UzukiProfileStudio.exe and keep the other files beside it.
 - assets/ contains the logo and sample images.
 - scripts/prepare.mjs embeds the artwork into the built HTML.
 
+## Editing images
+
+Click a banner or profile picture in the preview, or click its thumbnail, to
+replace it. Each image has its own aspect ratio and crop controls. Choose a
+preset or enter a custom ratio between 1:5 and 5:1.
+
+For PNG, select an export scale up to 6x or choose Custom PNG and enter a width.
+The height follows the selected content's aspect ratio. PNG rendering uses
+supersampling when the output size permits. Exports are capped at 8192 pixels
+per side and 24 megapixels.
+
 ## Export notes
 
 PNG saves a still frame. GIF and MP4 export up to 30 seconds, or three seconds

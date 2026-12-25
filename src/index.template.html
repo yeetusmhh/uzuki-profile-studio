@@ -85,6 +85,11 @@ input[type=text]:focus, textarea:focus { border-color: var(--accent); outline: n
 .img-head { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .thumb { width: 48px; height: 48px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line); object-fit: cover; }
 .thumb.wide { width: 48px; }
+.thumb-pick { padding:0; border:0; background:none; border-radius:8px; display:grid; place-items:center; }
+.thumb-pick:hover .thumb { outline:2px solid var(--accent); }
+.ratio-row, .ratio-custom { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ratio-row input, #png-width { width:64px; min-height:32px; padding:4px 6px; background:var(--bg); border:1px solid var(--line-strong); border-radius:8px; }
+.stage canvas.image-hover { cursor:pointer; }
 .fname { min-width: 0; }
 .fname b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fname span { display: block; font-size: 12px; line-height: 16px; color: var(--text3); }
@@ -160,9 +165,18 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
         <h2 id="h-av">Profile picture</h2>
         <div class="img-ctl" id="ctl-av" data-kind="av">
           <div class="img-head">
-            <img class="thumb" id="th-av" alt="">
+            <button type="button" class="thumb-pick" data-pick="av" aria-label="Change profile picture"><img class="thumb" id="th-av" alt=""></button>
             <div class="fname"><b id="fn-av">Sample</b><span id="fm-av">Square, shown as a circle</span></div>
             <button class="btn sm" data-pick="av" type="button">Replace</button>
+          </div>
+          <div class="field">
+            <label for="ratio-av">Aspect ratio</label>
+            <div class="ratio-row"><select id="ratio-av" data-ratio="av"><option value="1:1" selected>1:1</option><option value="5:2">5:2</option><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="3:2">3:2</option><option value="2:3">2:3</option><option value="9:16">9:16</option><option value="custom">Custom</option></select>
+              <span class="ratio-custom" id="ratio-custom-av" hidden>
+                <input type="number" min="1" max="20" value="1" data-ratio-w="av" aria-label="Ratio width">
+                <span>:</span><input type="number" min="1" max="20" value="1" data-ratio-h="av" aria-label="Ratio height">
+              </span>
+            </div>
           </div>
           <div class="sliders">
             <label class="sl"><span>Zoom</span><input type="range" min="100" max="300" value="100" data-sl="av.zoom"><output></output></label>
@@ -176,9 +190,18 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
         <h2 id="h-bn">Banner</h2>
         <div class="img-ctl" id="ctl-bn" data-kind="bn">
           <div class="img-head">
-            <img class="thumb wide" id="th-bn" alt="">
+            <button type="button" class="thumb-pick" data-pick="bn" aria-label="Change banner"><img class="thumb wide" id="th-bn" alt=""></button>
             <div class="fname"><b id="fn-bn">Sample</b><span id="fm-bn">Shown at 5:2, like Discord</span></div>
             <div class="row"><button class="btn sm" data-pick="bn" type="button">Replace</button><button class="btn sm quiet" data-clear="bn" type="button">Remove</button></div>
+          </div>
+          <div class="field">
+            <label for="ratio-bn">Aspect ratio</label>
+            <div class="ratio-row"><select id="ratio-bn" data-ratio="bn"><option value="1:1">1:1</option><option value="5:2" selected>5:2</option><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="3:2">3:2</option><option value="2:3">2:3</option><option value="9:16">9:16</option><option value="custom">Custom</option></select>
+              <span class="ratio-custom" id="ratio-custom-bn" hidden>
+                <input type="number" min="1" max="20" value="5" data-ratio-w="bn" aria-label="Ratio width">
+                <span>:</span><input type="number" min="1" max="20" value="2" data-ratio-h="bn" aria-label="Ratio height">
+              </span>
+            </div>
           </div>
           <div class="sliders">
             <label class="sl"><span>Zoom</span><input type="range" min="100" max="300" value="100" data-sl="bn.zoom"><output></output></label>
@@ -257,9 +280,11 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
         <label class="visually-hidden" for="format">Export format</label>
         <select id="format"><option value="png">PNG</option><option value="gif">GIF</option><option value="mp4">MP4</option></select>
         <label class="visually-hidden" for="scale">Export size</label>
-        <select id="scale"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select>
+        <select id="scale"><option value="1">1x</option><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option><option value="6">6x</option><option value="custom">Custom PNG</option></select>
+        <span class="ratio-custom" id="custom-size" hidden><label for="png-width">Width</label><input type="number" id="png-width" min="128" max="8192" value="2048"><span id="png-height"></span></span>
         <button class="btn primary" id="dl" type="button"><svg viewBox="0 0 16 16"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13h10"/></svg>Export</button>
       </div>
+      <p class="hint">Click a picture or banner in the preview to replace it.</p>
       <div class="stage" id="stage" role="tabpanel" aria-live="polite">
         <canvas id="popout" aria-label="Discord profile preview"></canvas>
         <canvas id="sheet" aria-label="Set sheet preview" hidden></canvas>
@@ -300,8 +325,8 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
     bio: 'Profile sets, banners and matching icons.\ndiscord.gg/uzuki',
     nitro: false, c1: '#8a3a5a', c2: '#2b1620', bubble: '/uzuki', edits: true, showbg: 'white',
     status: 'online', accent: '#d9688a', theme: 'dark', tab: 'popout', scale: 2,
-    av: { img: null, src: '', name: 'Sample', zoom: 100, x: 50, y: 50, w: 0, h: 0 },
-    bn: { img: null, src: '', name: 'Sample', zoom: 100, x: 50, y: 50, w: 0, h: 0 }
+    av: { img: null, src: '', name: 'Sample', zoom: 100, x: 50, y: 50, rw: 1, rh: 1 },
+    bn: { img: null, src: '', name: 'Sample', zoom: 100, x: 50, y: 50, rw: 5, rh: 2 }
   };
   var SAMPLE = { av: '__SAMPLE_AV_DATA__', bn: '__SAMPLE_BN_DATA__' };
   var STATUS = { online: ['Online', '#23a55a'], idle: ['Idle', '#f0b232'], dnd: ['Do not disturb', '#f23f43'], offline: ['Invisible', '#80848e'] };
@@ -323,12 +348,33 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
     ctx.lineTo(x, y + tl); ctx.arcTo(x, y, x + tl, y, tl); ctx.closePath();
   }
   function cover(ctx, m, x, y, w, h) {
-    var img = m.img; if (!img) return false;
-    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height; if (!iw || !ih) return false;
-    var s = Math.max(w / iw, h / ih) * (m.zoom / 100), dw = iw * s, dh = ih * s;
-    var dx = x - (dw - w) * (m.x / 100), dy = y - (dh - h) * (m.y / 100);
-    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    ctx.drawImage(img, dx, dy, dw, dh); ctx.restore(); return true;
+    var img=m.img; if (!img) return false;
+    var iw=img.naturalWidth || img.width, ih=img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+    var ratio=m.rw/m.rh, cw=iw, ch=ih;
+    if (iw/ih>ratio) cw=ih*ratio; else ch=iw/ratio;
+    cw/=m.zoom/100; ch/=m.zoom/100;
+    var sx=(iw-cw)*m.x/100, sy=(ih-ch)*m.y/100;
+    var sw=cw, sh=ch, targetRatio=w/h;
+    if (sw/sh>targetRatio) sw=sh*targetRatio; else sh=sw/targetRatio;
+    sx+=(cw-sw)/2; sy+=(ch-sh)/2;
+    ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h); ctx.restore(); return true;
+  }
+  function imageSize(kind) {
+    var m=S[kind], ratio=m.rw/m.rh, edge=kind==='bn' ? 600 : 512;
+    return ratio>=1 ? {W:edge,H:Math.max(1,Math.round(edge/ratio))} :
+      {W:Math.max(1,Math.round(edge*ratio)),H:edge};
+  }
+  function exportLogical(target,tab) {
+    return target==='bn' || target==='av' ? imageSize(target) :
+      tab==='popout' ? popoutLayout() : tab==='sheet' ? SHEET : SHOW;
+  }
+  function pngSize(logical) {
+    var selected=$('#scale').value;
+    var scale=selected==='custom' ? Number($('#png-width').value)/logical.W : Number(selected);
+    return {scale:scale,W:Math.round(logical.W*scale),H:Math.round(logical.H*scale)};
   }
   function avatar(ctx, cx, cy, d, ring, ringColor) {
     if (ring) { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(cx, cy, d / 2 + ring, 0, Math.PI * 2); ctx.fill(); }
@@ -535,10 +581,21 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
     var pixelWidth = Math.max(1, Math.round(width * dpr));
     cv.style.width = width + 'px';
     var size = paint(cv, S.tab, pixelWidth / logical.W);
-    var s = S.scale;
-    $('#foot-dims').textContent = Math.round(size.W * s) + ' \u00d7 ' + Math.round(size.H * s) + ' px';
+    updateExportSize();
   }
 
+  function updateExportSize() {
+    var format=$('#format').value, custom=format==='png' && $('#scale').value==='custom';
+    $('#custom-size').hidden=!custom;
+    $('#scale').querySelector('[value="custom"]').disabled=format!=='png';
+    var logical=exportLogical($('#export-target').value,S.tab), size=pngSize(logical);
+    if (format!=='png') {
+      var limit=format==='gif' ? 1440 : 2160, scale=Math.min(Number($('#scale').value)||3,limit/Math.max(logical.W,logical.H));
+      size={W:Math.round(logical.W*scale),H:Math.round(logical.H*scale)};
+    }
+    $('#png-height').textContent='x '+(size.H || '...')+' px';
+    $('#foot-dims').textContent=(size.W || '...')+' x '+(size.H || '...')+' px';
+  }
   window.addEventListener('resize', render);
   if (window.ResizeObserver) {
     var lastStageWidth = 0;
@@ -599,7 +656,34 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
   $$('[data-status]').forEach(function (b) { b.addEventListener('click', function () { S.status = b.getAttribute('data-status'); $$('[data-status]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); render(); }); });
   $$('[data-theme-pick]').forEach(function (b) { b.addEventListener('click', function () { S.theme = b.getAttribute('data-theme-pick'); $$('[data-theme-pick]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); render(); }); });
   $$('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); $$('[data-tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === b)); }); render(); }); });
-  $('#scale').addEventListener('change', function (e) { S.scale = +e.target.value; render(); });
+  $('#scale').addEventListener('change', render);
+  $('#format').addEventListener('change', function () {
+    if (this.value!=='png' && $('#scale').value==='custom') $('#scale').value='3';
+    render();
+  });
+  $('#export-target').addEventListener('change', render);
+  $('#png-width').addEventListener('input', render);
+  $$('[data-ratio]').forEach(function (el) {
+    el.addEventListener('change',function () {
+      var k=el.dataset.ratio; $('#ratio-custom-'+k).hidden=el.value!=='custom';
+      if (el.value!=='custom') {
+        var r=el.value.split(':').map(Number); S[k].rw=r[0]; S[k].rh=r[1];
+        $('[data-ratio-w="'+k+'"]').value=r[0]; $('[data-ratio-h="'+k+'"]').value=r[1];
+      }
+      render();
+    });
+  });
+  $$('[data-ratio-w], [data-ratio-h]').forEach(function (el) {
+    el.addEventListener('change',function () {
+      var k=el.dataset.ratioW || el.dataset.ratioH;
+      var w=Number($('[data-ratio-w="'+k+'"]').value), h=Number($('[data-ratio-h="'+k+'"]').value);
+      if (!(w>=1 && w<=20 && h>=1 && h<=20 && w/h>=.2 && w/h<=5)) {
+        $('[data-ratio-w="'+k+'"]').value=S[k].rw; $('[data-ratio-h="'+k+'"]').value=S[k].rh;
+        toast('Use a ratio between 1:5 and 5:1'); return;
+      }
+      S[k].rw=w; S[k].rh=h; render();
+    });
+  });
   var playing = true, playOffset = 0, playStart = performance.now(), exporting = false, cancelExport = false;
   function duration() {
     return Math.max(0, S.av.anim ? S.av.anim.duration : 0, S.bn.anim ? S.bn.anim.duration : 0) || 3000;
@@ -639,7 +723,7 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
     playOffset = (+this.value / 1000) * duration(); playStart = performance.now() - playOffset;
   });
   function partCanvas(kind, scale, c) {
-    var banner = kind === 'bn', w = banner ? 600 : 512, h = banner ? 240 : 512;
+    var banner=kind==='bn', size=imageSize(kind), w=size.W, h=size.H;
     c = c || document.createElement('canvas'); c.width = Math.round(w*scale); c.height = Math.round(h*scale);
     var ctx = c.getContext('2d'); ctx.scale(scale,scale); ctx.imageSmoothingQuality = 'high';
     if (!cover(ctx,S[kind],0,0,w,h)) {
@@ -664,25 +748,36 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
   }
   $('#dl').addEventListener('click', async function () {
     if (exporting) return;
-    var target=$('#export-target').value, format=$('#format').value, scale=S.scale, tab=S.tab;
-    var logical=target === 'bn' ? {W:600,H:240} : target === 'av' ? {W:512,H:512} :
-      tab === 'popout' ? popoutLayout() : tab === 'sheet' ? SHEET : SHOW;
+    var target=$('#export-target').value, format=$('#format').value, tab=S.tab;
+    var logical=exportLogical(target,tab), dims=pngSize(logical);
+    if (format==='png' && (!Number.isFinite(dims.scale) || dims.W<1 || dims.H<1 || dims.W>8192 || dims.H>8192 || dims.W*dims.H>24000000)) {
+      toast('Choose a PNG size up to 8192 px per side and 24 megapixels'); return;
+    }
+    var scale=Number($('#scale').value)||3;
     var suffix=target === 'bn' ? 'banner' : target === 'av' ? 'avatar' : tab === 'popout' ? 'profile' : tab === 'sheet' ? 'set' : 'showcase';
     var oldTime=playing ? (performance.now()-playStart)%duration() : playOffset;
     exporting=true; cancelExport=false; $('#export-dialog').showModal();
     var maxSide=format === 'gif' ? 1440 : 2160;
     var exportScale=format === 'png' ? scale : Math.min(scale,maxSide/Math.max(logical.W,logical.H));
     var frameCanvas=document.createElement('canvas');
-    var renderFrame=function (ms) {
+    var renderFrame=function (ms, overrideScale) {
       setFrame(ms);
-      if (target !== 'preview') return partCanvas(target,exportScale,frameCanvas);
-      paint(frameCanvas,tab,exportScale); return frameCanvas;
+      var renderScale=overrideScale || exportScale;
+      if (target !== 'preview') return partCanvas(target,renderScale,frameCanvas);
+      paint(frameCanvas,tab,renderScale); return frameCanvas;
     };
     var progress=function (p) { $('#export-progress').value=p; $('#export-percent').textContent=Math.round(p*100)+'%'; };
     try {
       progress(0);
       var blob;
-      if (format === 'png') blob=await pngBlob(renderFrame(oldTime));
+      if (format === 'png') {
+        var supersample=dims.W*dims.H<=6000000 ? 2 : dims.W*dims.H<=10000000 ? 1.5 : 1;
+        var large=renderFrame(oldTime,dims.scale*supersample);
+        var output=document.createElement('canvas'); output.width=dims.W; output.height=dims.H;
+        var outCtx=output.getContext('2d'); outCtx.imageSmoothingEnabled=true; outCtx.imageSmoothingQuality='high';
+        outCtx.drawImage(large,0,0,dims.W,dims.H);
+        blob=await pngBlob(output);
+      }
       else {
         var length=Math.min(duration(),30000);
         var first=renderFrame(0);
@@ -706,7 +801,32 @@ select { height: 32px; background: var(--surface); border: 1px solid var(--line-
       inp.nextElementSibling.textContent = p[1] === 'zoom' ? (inp.value / 100).toFixed(2) + 'x' : inp.value; render();
     });
   });
-  $$('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { pickKind = b.getAttribute('data-pick'); $('#file').value = ''; $('#file').click(); }); });
+  function pickImage(kind) { pickKind=kind; $('#file').value=''; $('#file').click(); }
+  $$('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { pickImage(b.dataset.pick); }); });
+  function imageHit(canvas,e) {
+    var box=canvas.getBoundingClientRect(), logical=exportLogical('preview',S.tab);
+    var x=(e.clientX-box.left)/box.width*logical.W, y=(e.clientY-box.top)/box.height*logical.H;
+    function rect(a,b,w,h) { return x>=a && x<=a+w && y>=b && y<=b+h; }
+    function circle(a,b,r) { return (x-a)*(x-a)+(y-b)*(y-b)<=r*r; }
+    if (S.tab==='popout') {
+      if (circle(62,116,46)) return 'av';
+      if (rect(0,0,logical.W,120)) return 'bn';
+    } else if (S.tab==='sheet') {
+      if (circle(110,272,54) || rect(656,32,240,240)) return 'av';
+      if (rect(32,32,600,240)) return 'bn';
+    } else {
+      if (circle(253,357,85) || rect(680,565,328,328)) return 'av';
+      if (rect(146,92,768,264) || rect(79,634,461,259)) return 'bn';
+    }
+    return null;
+  }
+  $$('.stage canvas').forEach(function (canvas) {
+    canvas.addEventListener('mousemove',function (e) {
+      var hit=imageHit(canvas,e); canvas.classList.toggle('image-hover',!!hit);
+      canvas.title=hit==='av' ? 'Click to change profile picture' : hit==='bn' ? 'Click to change banner' : '';
+    });
+    canvas.addEventListener('click',function (e) { var hit=imageHit(canvas,e); if (hit) pickImage(hit); });
+  });
   $('#file').addEventListener('change', function (e) { if (pickKind && e.target.files[0]) fromFile(pickKind, e.target.files[0]); });
   $$('[data-clear]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-clear'); S[k].img = null; S[k].baseImg = null; S[k].anim = null; S[k].src = ''; S[k].name = ''; syncImgUI(k); resetTimeline(); render(); }); });
   $$('.img-ctl').forEach(function (el) {

@@ -1,6 +1,6 @@
 {
   "name": "uzuki-profile-studio",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Windows profile preview and export editor",
   "license": "MIT",
   "scripts": {
